@@ -16,6 +16,10 @@ const linkDefs = [
   ["pdf", "Original PDF"],
   ["html", "arXiv HTML"],
   ["website", "Course Site"],
+  ["publisher", "Publisher"],
+  ["repo", "Book Repository"],
+  ["slides", "Lecture Slides"],
+  ["videos", "Lecture Videos"],
 ] as const;
 const availableLinks = linkDefs.filter(([key]) => d.links[key]);
 ---
@@ -25,7 +29,7 @@ const availableLinks = linkDefs.filter(([key]) => d.links[key]);
       <a class="label back" href="/reading/">← <span data-decode>Reading</span></a>
       <p class="label meta-line">
         <b>{d.arxivId ?? d.venue}</b>
-        <span> · {d.venue}</span>
+        {d.arxivId && <span> · {d.venue}</span>}
         <span> · {d.year}</span>
         {d.revised && <span> · Revised {d.revised}</span>}
       </p>
@@ -34,7 +38,7 @@ const availableLinks = linkDefs.filter(([key]) => d.links[key]);
 
       <nav class="links" aria-label="Paper editions and references">
         {d.readerPath && (
-          <a class="pill primary" href={d.readerPath}>Open HTML Reader →</a>
+          <a class="pill primary" href={d.readerPath}>{d.readerLabel ?? "Open HTML Reader"} →</a>
         )}
         {availableLinks.map(([key, label]) => (
           <a class="pill" href={d.links[key]} target="_blank" rel="noopener">{label} ↗</a>
@@ -54,6 +58,8 @@ const availableLinks = linkDefs.filter(([key]) => d.links[key]);
           <span class="val">
             {d.links.arxiv ? (
               <a class="ulink" href={d.links.arxiv} target="_blank" rel="noopener">{d.arxivId ?? d.links.arxiv} ↗</a>
+            ) : d.links.repo ? (
+              <a class="ulink" href={d.links.repo} target="_blank" rel="noopener">{d.venue} · free PDF ↗</a>
             ) : (
               d.venue
             )}
@@ -68,7 +74,7 @@ const availableLinks = linkDefs.filter(([key]) => d.links[key]);
           </span>
         </div>
         <div class="attr-row">
-          <span class="label">Archived</span>
+          <span class="label">Added</span>
           <span class="val">{fmtDate(d.dateAdded)} · Topic: {d.topic}</span>
         </div>
         {d.buildNote && (
@@ -80,7 +86,7 @@ const availableLinks = linkDefs.filter(([key]) => d.links[key]);
       </section>
 
       <section class="abstract">
-        <p class="label">Original Abstract</p>
+        <p class="label">{d.abstractLabel ?? "Original Abstract"}</p>
         <p class="serif">{d.abstract}</p>
       </section>
 

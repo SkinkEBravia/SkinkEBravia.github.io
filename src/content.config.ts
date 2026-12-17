@@ -68,14 +68,20 @@ const reading = defineCollection({
     licenseUrl: z.string(),
     topic: z.string(),
     abstract: z.string(),
+    abstractLabel: z.string().optional(),
     dateAdded: z.coerce.date(),
     readerPath: z.string().optional(),
+    readerLabel: z.string().optional(),
     links: z
       .object({
         arxiv: z.string().optional(),
         pdf: z.string().optional(),
         html: z.string().optional(),
         website: z.string().optional(),
+        publisher: z.string().optional(),
+        repo: z.string().optional(),
+        slides: z.string().optional(),
+        videos: z.string().optional(),
       })
       .default({}),
     bibtex: z.string(),
