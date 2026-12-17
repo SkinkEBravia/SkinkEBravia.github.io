@@ -566,9 +566,12 @@
       if (block) jumpTo(block);
     });
 
-    const v = el('div', 'sk-variation');
-    if (note.variation) renderRich(v, note.variation, { dimSeparators: true });
-    else v.append(el('span', 'sk-muted', 'No variation yet.'));
+    // No variation: the block itself stands in for it.
+    const hasVariation = Boolean(note.variation?.trim());
+    let v;
+    if (hasVariation) v = renderRich(el('div', 'sk-variation'), note.variation, { dimSeparators: true });
+    else if (block) v = original(block);
+    else v = el('div', 'sk-variation sk-muted', 'No variation.');
 
     const foot = el('div', 'sk-card-foot');
     foot.append(el('span', 'sk-ref', `#${note.block}`));
@@ -585,7 +588,7 @@
     }
 
     c.append(meta, go, v);
-    if (showOriginals && block) c.append(original(block));
+    if (showOriginals && block && hasVariation) c.append(original(block));
     c.append(foot);
     return c;
   }
