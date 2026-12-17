@@ -9,8 +9,6 @@ license: "Free PDF and slides from the author · not mirrored here"
 licenseUrl: "https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning"
 topic: "Reinforcement Learning"
 dateAdded: 2026-12-17
-readerPath: "/notes/math-foundations-rl/"
-readerLabel: "Open Study Notes"
 abstract: "A mathematical but friendly introduction to the basic concepts, problems and classic algorithms of reinforcement learning. Ten chapters build from Markov decision processes and the Bellman equation through dynamic programming, Monte Carlo, stochastic approximation and temporal-difference learning, to value function approximation, policy gradient and actor-critic methods. Every example runs in the same grid world."
 abstractLabel: "About the Book"
 links:
@@ -19,7 +17,7 @@ links:
   slides: "https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning/tree/main/Lecture%20slides"
   videos: "https://www.youtube.com/playlist?list=PLEhdbSEZZbDaFWPX4gehhwB9vJZJ1DNm8"
   publisher: "https://link.springer.com/book/9789819739431"
-buildNote: "Nothing from the book is copied or mirrored. Every link goes to the author's own repository, lecture playlist or publisher page. The study notes are a condensed summary written for this site: definitions and update rules restated in the book's notation and checked against the chapter PDFs, plus self-check questions. They are a companion to the book, not a replacement for it."
+buildNote: "Nothing from the book is copied or mirrored. Every link goes to the author's own repository, lecture playlist or publisher page."
 bibtex: |
   @book{zhao2025RLBook,
     title={Mathematical Foundations of Reinforcement Learning},
@@ -39,7 +37,6 @@ The ten chapters split into tools (1 to 3, plus the stochastic approximation of 
 
 1. Read a chapter PDF with the matching lecture video. The English playlist follows the chapters one to one.
 2. Work the grid world example by hand once. Then run the author's Python grid world code.
-3. Close the book and answer the check questions in the [study notes](/notes/math-foundations-rl/). Each chapter section there links back to its PDF, slides and lecture.
 
 ## Chapter map
 
