@@ -1,0 +1,709 @@
+/* ==========================================================================
+   SkinkEBravia Paper Reader — Block Notes panel & foldable outline
+   Uses the tokens from skinkebravia-paper.css. Unlayered on purpose so it
+   sits above the reader's layered theme.
+   ========================================================================== */
+
+/* ---------------------------------------------------------- shared bits */
+.sk-textbtn {
+  padding: 2px 0;
+  font: 500 10.5px / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+
+.sk-textbtn:hover,
+.sk-textbtn[aria-pressed="true"] {
+  color: var(--paper);
+}
+
+.sk-muted {
+  color: var(--dim);
+}
+
+/* -------------------------------------------------------- outline folds */
+.sk-rail-toggle {
+  display: block;
+  margin: -6px 0 16px;
+  padding: 4px 0;
+  font: 500 10px / 1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+
+.sk-rail-toggle:hover {
+  color: var(--hot);
+}
+
+.ltx_page_navbar .ltx_TOC::before {
+  content: none;
+}
+
+.sk-toc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sk-toc-title {
+  font: 500 10px / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.sk-toc-all {
+  display: flex;
+  gap: 12px;
+}
+
+.sk-toc-all .sk-textbtn {
+  font-size: 9.5px;
+}
+
+.ltx_page_navbar .ltx_TOC li.ltx_tocentry {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+}
+
+.ltx_page_navbar .ltx_TOC li.ltx_tocentry > a,
+.ltx_page_navbar .ltx_TOC li.ltx_tocentry > ol {
+  grid-column: 2;
+}
+
+/* Paragraph-level entries are now reachable by unfolding their parent */
+.ltx_page_navbar .ltx_TOC li.ltx_tocentry_paragraph {
+  display: grid;
+}
+
+.ltx_page_navbar .ltx_TOC li.is-folded > ol {
+  display: none;
+}
+
+.sk-fold {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  width: 16px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.ltx_tocentry_section > .sk-fold,
+.ltx_tocentry_appendix > .sk-fold {
+  height: 29px;
+}
+
+.sk-fold::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.25s var(--ease-snap);
+}
+
+.is-folded > .sk-fold::before {
+  transform: translate(-1px, -50%) rotate(-45deg);
+}
+
+.sk-fold:hover {
+  color: var(--hot);
+}
+
+/* Fold the whole rail */
+body.sk-rail-collapsed:has(> .ltx_page_navbar) {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+body.sk-rail-collapsed .ltx_page_navbar {
+  padding: 20px 0;
+  overflow: hidden;
+}
+
+body.sk-rail-collapsed .ltx_page_navbar::before,
+body.sk-rail-collapsed .ltx_page_navbar .ltx_TOC {
+  display: none;
+}
+
+body.sk-rail-collapsed .sk-rail-toggle {
+  margin: 0 auto;
+  writing-mode: vertical-rl;
+}
+
+@media (max-width: 1080px) {
+  body.sk-rail-collapsed .ltx_page_navbar {
+    padding: 12px var(--gutter);
+  }
+
+  body.sk-rail-collapsed .sk-rail-toggle {
+    margin: 0;
+    writing-mode: horizontal-tb;
+  }
+}
+
+/* ------------------------------------------------------- noted blocks */
+.sk-noted {
+  position: relative;
+}
+
+.sk-noted::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -14px;
+  width: 2px;
+  background: var(--cyan);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.sk-flash {
+  outline: 1px solid var(--cyan);
+  outline-offset: 8px;
+  animation: sk-flash 1.3s var(--ease) forwards, sk-split 0.084s steps(1) 2;
+}
+
+@keyframes sk-flash {
+  0%, 35% { outline-color: var(--cyan); }
+  100% { outline-color: transparent; }
+}
+
+@keyframes sk-split {
+  0% { text-shadow: -2px 0 var(--hot), 2px 0 var(--cyan); transform: translateX(2px); }
+  50% { text-shadow: 2px 0 var(--hot), -2px 0 var(--cyan); transform: translateX(-1px); }
+}
+
+/* Floating "+ Note" button beside the hovered / tapped block */
+.sk-add {
+  position: absolute;
+  z-index: 40;
+  padding: 5px 8px;
+  font: 500 10px / 1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--paper-2);
+  background: var(--ink-2);
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.sk-add.is-noted {
+  color: var(--cyan);
+  border-color: var(--cyan-border);
+}
+
+.sk-add:hover {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+/* ---------------------------------------------------------- the panel */
+.sk-notes-toggle {
+  position: fixed;
+  z-index: 45;
+  inset-block-end: 18px;
+  inset-inline-end: 18px;
+  padding: 9px 14px;
+  font: 500 11px / 1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink-2);
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.sk-notes-toggle:hover,
+.sk-notes-toggle[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.sk-notes {
+  position: fixed;
+  z-index: 50;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(460px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--ink-2);
+  border-inline-start: 1px solid var(--line-2);
+  transform: translateX(102%);
+  visibility: hidden;
+  transition: transform 0.6s var(--ease), visibility 0s linear 0.6s;
+}
+
+/* Wide screens: the reading column makes room for the open panel */
+@media (min-width: 1200px) {
+  body:has(> .ltx_page_navbar) {
+    transition: padding 0.6s var(--ease);
+  }
+
+  body.sk-notes-open:has(> .ltx_page_navbar) {
+    box-sizing: border-box;
+    padding-inline-end: 460px;
+  }
+
+  body.sk-notes-open .sk-notes-toggle {
+    visibility: hidden;
+  }
+}
+
+body.sk-notes-open .sk-notes {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.6s var(--ease), visibility 0s;
+}
+
+.sk-notes-head {
+  flex: none;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.sk-notes-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sk-notes-tools {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+}
+
+.sk-notes-title {
+  margin: 0;
+  font: 400 30px / 1.1 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+
+.sk-notes-title::before {
+  content: "§ ";
+  font-style: italic;
+  color: var(--hot);
+}
+
+.sk-notes-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 24px 32px;
+  scrollbar-color: var(--dim) var(--ink-2);
+}
+
+.sk-notes-status {
+  min-height: 1.4em;
+  margin: 8px 0 4px;
+  font: 500 10.5px / 1.4 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+}
+
+.sk-notes-foot {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font: 400 12px / 1.6 var(--sans);
+  color: var(--dim);
+}
+
+.sk-empty {
+  padding: 28px 0;
+}
+
+.sk-empty-title {
+  margin: 0 0 6px;
+  font: italic 400 22px / 1.2 var(--serif);
+  color: var(--paper-2);
+}
+
+.sk-empty .sk-muted {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Groups: chapter > section > subsection */
+.sk-group {
+  border-top: 1px solid var(--line-2);
+}
+
+.sk-group .sk-group {
+  margin-inline-start: 2px;
+  border-top-color: var(--line);
+}
+
+.sk-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 10px 16px;
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+}
+
+.sk-group-head::-webkit-details-marker {
+  display: none;
+}
+
+.sk-group-head::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 1.15em;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid var(--dim);
+  border-bottom: 1px solid var(--dim);
+  transform: rotate(-45deg);
+  transition: transform 0.25s var(--ease-snap);
+}
+
+.sk-group[open] > .sk-group-head::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.sk-group-head:hover .sk-group-name {
+  color: var(--paper);
+}
+
+.sk-group-title {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sk-group-tag {
+  flex: none;
+  font: 500 11px / 1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+.sk-group-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sk-depth-0 > .sk-group-head .sk-group-name {
+  font: 400 21px / 1.2 var(--serif);
+  color: var(--paper);
+}
+
+.sk-depth-1 > .sk-group-head .sk-group-name {
+  font: 400 14.5px / 1.35 var(--sans);
+  color: var(--paper-2);
+}
+
+.sk-depth-2 > .sk-group-head .sk-group-name {
+  font: 400 13.5px / 1.35 var(--sans);
+  color: var(--paper-2);
+}
+
+.sk-group-count {
+  flex: none;
+  font: 500 10.5px / 1 var(--mono);
+  color: var(--dim);
+}
+
+.sk-group > :not(summary) {
+  margin-inline-start: 16px;
+}
+
+/* Note cards */
+.sk-card {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+}
+
+.sk-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 4px;
+  font: 500 10px / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.sk-card-meta .sk-kind {
+  color: var(--paper);
+}
+
+.sk-card-meta .sk-ref {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.sk-card-meta .sk-para {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.sk-card-go {
+  display: block;
+  text-decoration: none;
+  background: none;
+  color: var(--paper-2);
+}
+
+.sk-card-title {
+  font: 400 17px / 1.35 var(--serif);
+  overflow-wrap: anywhere;
+  transition: color 0.2s var(--ease);
+}
+
+.sk-card-go:hover .sk-card-title {
+  color: var(--hot);
+}
+
+.sk-variation {
+  margin-top: 8px;
+  font: 400 15.5px / 1.6 var(--sans);
+  color: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sk-sep {
+  padding-inline: 0.15em;
+  font: 500 0.85em / 1 var(--mono);
+  color: var(--dim);
+}
+
+.sk-notes .katex {
+  font-size: 1.06em;
+}
+
+.sk-notes .katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.sk-card-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.sk-ref {
+  font: 500 10px / 1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+
+.sk-original {
+  max-height: 340px;
+  overflow: auto;
+  margin-top: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  background: var(--ink);
+  border-inline-start: 1px solid var(--line-2);
+}
+
+.sk-original > * {
+  margin: 0 !important;
+  max-width: none !important;
+}
+
+.sk-original .sk-eq-wrap {
+  margin: 0.6rem 0;
+}
+
+/* Editor */
+.sk-editor {
+  margin: 10px 0 22px;
+  padding: 16px 16px 14px;
+  background: var(--ink-3);
+  border: 1px solid var(--line-2);
+  border-inline-start: 2px solid var(--cyan);
+}
+
+.sk-editor-label,
+.sk-field-label {
+  display: block;
+  margin: 0 0 8px;
+  font: 500 10px / 1.3 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.sk-field-label {
+  margin-top: 14px;
+  color: var(--dim);
+}
+
+.sk-editor .sk-card-title {
+  margin: 0;
+  color: var(--paper-2);
+}
+
+.sk-editor .sk-card-meta {
+  justify-content: space-between;
+}
+
+.sk-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 4.6em;
+  resize: vertical;
+  padding: 10px 12px;
+  font: 400 13.5px / 1.55 var(--mono);
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+}
+
+.sk-field:focus {
+  outline: 1px solid var(--cyan);
+  outline-offset: 0;
+  border-color: var(--cyan);
+}
+
+.sk-field::placeholder {
+  color: var(--dim);
+}
+
+.sk-preview {
+  min-height: 1.6em;
+  margin-top: 10px;
+  font: 400 15.5px / 1.6 var(--sans);
+  color: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sk-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.sk-btn {
+  padding: 7px 12px;
+  font: 500 10.5px / 1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+  background: none;
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.sk-btn:hover {
+  color: var(--paper);
+  border-color: var(--paper);
+}
+
+.sk-btn-primary {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.sk-btn-primary:hover {
+  color: var(--ink);
+  background: var(--hot);
+  border-color: var(--hot);
+}
+
+.sk-btn-danger {
+  margin-inline-start: auto;
+}
+
+.sk-btn-danger:hover,
+.sk-btn-danger[data-armed] {
+  color: var(--hot);
+  border-color: var(--hot-border);
+}
+
+.sk-hint {
+  margin: 10px 0 0;
+  font: 400 11.5px / 1.5 var(--sans);
+  color: var(--dim);
+}
+
+@media (max-width: 520px) {
+  .sk-notes-head {
+    padding: 18px 18px 12px;
+  }
+
+  .sk-notes-body {
+    padding: 4px 18px 28px;
+  }
+
+  .sk-notes-toggle {
+    inset-block-end: 12px;
+    inset-inline-end: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(> .ltx_page_navbar),
+  .sk-notes,
+  body.sk-notes-open .sk-notes,
+  .sk-fold::before,
+  .sk-group-head::before {
+    transition: none;
+  }
+
+  .sk-flash {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sk-notes,
+  .sk-add,
+  .sk-notes-toggle,
+  .sk-editor {
+    border: 1px solid CanvasText;
+  }
+}
