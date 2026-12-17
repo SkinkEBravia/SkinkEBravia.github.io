@@ -5,12 +5,11 @@ authors:
 shortAuthors: "Zhao"
 venue: "Springer Nature Press & Tsinghua University Press"
 year: 2025
-license: "Free PDF and slides from the author · not mirrored here"
+license: "© Shiyu Zhao and the publishers"
 licenseUrl: "https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning"
 topic: "Reinforcement Learning"
 dateAdded: 2026-12-17
 readerPath: "/reading/books/math-foundations-rl/"
-readerLabel: "Open Reader"
 abstract: "A mathematical but friendly introduction to the basic concepts, problems and classic algorithms of reinforcement learning. Ten chapters build from Markov decision processes and the Bellman equation through dynamic programming, Monte Carlo, stochastic approximation and temporal-difference learning, to value function approximation, policy gradient and actor-critic methods. Every example runs in the same grid world."
 abstractLabel: "About the Book"
 links:
@@ -19,7 +18,7 @@ links:
   slides: "https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning/tree/main/Lecture%20slides"
   videos: "https://www.youtube.com/playlist?list=PLEhdbSEZZbDaFWPX4gehhwB9vJZJ1DNm8"
   publisher: "https://link.springer.com/book/9789819739431"
-buildNote: "Nothing from the book is copied or mirrored. The reader fetches each chapter PDF from the author's own GitHub repository when you open it and draws it in the browser with pdf.js, with a selectable text layer and an optional inverted ink view. The book is copyright of its author and publishers; this site keeps no copy."
+buildNote: "Converted for personal study from Shiyu Zhao’s individual PDFs with MinerU and the original page layout. The HTML reader preserves the figures and lets you copy equations as LaTeX. Hover over a block or tap it to add a note. Notes stay in this browser. Use Export to back them up or move them to another device. Check the linked source PDFs for exact notation."
 bibtex: |
   @book{zhao2025RLBook,
     title={Mathematical Foundations of Reinforcement Learning},
@@ -37,20 +36,24 @@ The ten chapters split into tools (1 to 3, plus the stochastic approximation of 
 
 ## How to study it
 
-1. Read a chapter PDF with the matching lecture video. The English playlist follows the chapters one to one.
+1. Read each chapter alongside the matching lecture video. The English playlist follows the chapters one to one.
 2. Work the grid world example by hand once. Then run the author's Python grid world code.
 
 ## Chapter map
 
+[Contents](/reading/books/math-foundations-rl/) · [Preface](/reading/books/math-foundations-rl/preface/) · [Overview](/reading/books/math-foundations-rl/overview/)
+
 | | Chapter | Role |
 |---|---|---|
-| 01 | Basic Concepts | Vocabulary: state, action, policy, reward, return, MDP |
-| 02 | State Values and Bellman Equation | Policy evaluation |
-| 03 | Optimal State Values and Bellman Optimality Equation | What optimal means, and why it exists |
-| 04 | Value Iteration and Policy Iteration | Model-based solutions of the BOE |
-| 05 | Monte Carlo Methods | The first model-free algorithms |
-| 06 | Stochastic Approximation | Robbins-Monro, Dvoretzky, SGD |
-| 07 | Temporal-Difference Methods | TD, Sarsa, n-step Sarsa, Q-learning |
-| 08 | Value Function Methods | From tables to functions, DQN |
-| 09 | Policy Gradient Methods | Optimising a parameterised policy |
-| 10 | Actor-Critic Methods | QAC, A2C, off-policy and deterministic |
+| 01 | [Basic Concepts](/reading/books/math-foundations-rl/ch-01/) | Vocabulary: state, action, policy, reward, return, MDP |
+| 02 | [State Values and Bellman Equation](/reading/books/math-foundations-rl/ch-02/) | Policy evaluation |
+| 03 | [Optimal State Values and Bellman Optimality Equation](/reading/books/math-foundations-rl/ch-03/) | What optimal means, and why it exists |
+| 04 | [Value Iteration and Policy Iteration](/reading/books/math-foundations-rl/ch-04/) | Model-based solutions of the BOE |
+| 05 | [Monte Carlo Methods](/reading/books/math-foundations-rl/ch-05/) | The first model-free algorithms |
+| 06 | [Stochastic Approximation](/reading/books/math-foundations-rl/ch-06/) | Robbins-Monro, Dvoretzky, SGD |
+| 07 | [Temporal-Difference Methods](/reading/books/math-foundations-rl/ch-07/) | TD, Sarsa, n-step Sarsa, Q-learning |
+| 08 | [Value Function Methods](/reading/books/math-foundations-rl/ch-08/) | From tables to functions, DQN |
+| 09 | [Policy Gradient Methods](/reading/books/math-foundations-rl/ch-09/) | Optimising a parameterised policy |
+| 10 | [Actor-Critic Methods](/reading/books/math-foundations-rl/ch-10/) | QAC, A2C, off-policy and deterministic |
+
+[Appendices](/reading/books/math-foundations-rl/appendix/) · [Bibliography](/reading/books/math-foundations-rl/appendix/#bibliography) · [Symbols](/reading/books/math-foundations-rl/appendix/#symbols) · [Index](/reading/books/math-foundations-rl/appendix/#index) · [Errata](/reading/books/math-foundations-rl/errata/)

@@ -25,6 +25,12 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
 
+  // Optional adapter for a reader split over several static documents.
+  // Standalone papers keep the same storage keys, block ids and navigation.
+  const parts = window.__skReaderParts;
+  const noteKey = (id) => parts ? parts.key(id) : id;
+  const findBlock = (key) => parts ? parts.find(key) : document.getElementById(key);
+
   let article;
   let store = { v: 1, paper: PAPER, notes: [] };
   let storageOk = true;
@@ -109,6 +115,7 @@
 
   /* --------------------------------------------------------------- blocks */
   function blockOf(node) {
+    if (parts) return parts.blockOf(node);
     let found = null;
     for (let n = node instanceof Element ? node : node?.parentElement; n && n !== article; n = n.parentElement) {
       if (n.matches(BLOCK_SEL) && n.id) found = n;
@@ -131,6 +138,7 @@
   }
 
   function pathOf(block) {
+    if (parts) return parts.pathOf(block);
     const path = [];
     for (let s = block.closest(SECTION_SEL); s; s = s.parentElement.closest(SECTION_SEL)) path.unshift(sectionInfo(s));
     return path;
@@ -138,6 +146,7 @@
 
   /** Kind + title for a block, derived live from the document. */
   function describe(block) {
+    if (parts) return parts.describe(block, texText);
     if (block.matches('.ltx_theorem')) {
       const h = block.querySelector(':scope > .ltx_title');
       const tag = squash(h?.querySelector('.ltx_tag')?.textContent ?? 'Box');
@@ -191,9 +200,9 @@
   function upsert(block, variation) {
     const now = new Date().toISOString();
     const d = describe(block);
-    const existing = noteFor(block.id);
+    const existing = noteFor(noteKey(block.id));
     const record = {
-      block: block.id,
+      block: noteKey(block.id),
       variation,
       label: { kind: d.kind, title: d.title },
       path: pathOf(block),
@@ -208,6 +217,27 @@
   function remove(id) {
     store.notes = store.notes.filter((n) => n.block !== id);
     save();
+  }
+
+  // Keep the selected passage in view during panel transitions. Stop as soon
+  // as the reader scrolls or begins another action.
+  let pin, release;
+  const unpin = () => { pin?.disconnect(); pin = null; clearTimeout(release); };
+  function remember(id) {
+    unpin();
+    if (!article || !ui.panel || !window.ResizeObserver) return;
+    const rect = article.getBoundingClientRect();
+    const point = document.elementFromPoint(rect.left + rect.width / 2, innerHeight * 0.38);
+    const node = (id && document.getElementById(id)) || blockOf(point) || point?.closest('h2, h3, h4, figure');
+    if (!node || !article.contains(node)) return;
+    const r = node.getBoundingClientRect();
+    const top = r.top < 0 || r.top >= innerHeight ? Math.max(60, (innerHeight - r.height) / 2) : r.top;
+    pin = new ResizeObserver(() => {
+      const shift = node.getBoundingClientRect().top - top;
+      if (Math.abs(shift) > 1) scrollBy({ top: shift, behavior: 'instant' });
+    });
+    pin.observe(article);
+    release = setTimeout(unpin, 950);
   }
 
   /* -------------------------------------------------------- outline folds */
@@ -225,7 +255,7 @@
       const sub = li.querySelector(':scope > ol.ltx_toclist');
       const link = li.querySelector(':scope > a');
       if (!sub || !link) return;
-      const key = link.getAttribute('href');
+      const key = li.dataset.foldKey || link.getAttribute('href');
       const topLevel = !li.parentElement.closest('li.ltx_tocentry');
       if (!sub.id) sub.id = `sk-toc-sub-${i}`;
       const btn = el('button', 'sk-fold sk-ui');
@@ -238,7 +268,7 @@
         li.classList.toggle('is-folded', !open);
         btn.setAttribute('aria-expanded', String(open));
       };
-      apply(state[key] ?? topLevel);
+      apply(state[key] ?? (parts ? parts.initialFold(li, topLevel) : topLevel));
       btn.addEventListener('click', () => {
         const open = li.classList.contains('is-folded');
         apply(open);
@@ -267,6 +297,7 @@
     const railBtn = el('button', 'sk-rail-toggle sk-ui');
     railBtn.type = 'button';
     const setRail = (collapsed) => {
+      if (document.body.classList.contains('sk-rail-collapsed') !== collapsed) remember();
       document.body.classList.toggle('sk-rail-collapsed', collapsed);
       railBtn.setAttribute('aria-expanded', String(!collapsed));
       railBtn.textContent = collapsed ? 'Outline ›' : '‹ Hide outline';
@@ -377,6 +408,7 @@
   }
 
   function setOpen(open) {
+    if (document.body.classList.contains('sk-notes-open') !== open && innerWidth >= 1200) remember(editing);
     document.body.classList.toggle('sk-notes-open', open);
     ui.toggle.setAttribute('aria-expanded', String(open));
     ui.panel.inert = !open;
@@ -395,7 +427,7 @@
     if (!block) return;
     editing = id;
     ui.add.hidden = true;
-    const note = noteFor(id);
+    const note = noteFor(noteKey(id));
     const d = describe(block);
     const ed = ui.editor;
     ed.replaceChildren();
@@ -448,7 +480,7 @@
           del.textContent = 'Confirm delete';
           return;
         }
-        remove(id);
+        remove(noteKey(id));
         markNoted();
         closeEditor();
         renderList();
@@ -473,6 +505,7 @@
 
   /* ----------------------------------------------------------------- list */
   function docOrder(a, b) {
+    if (parts) return parts.compare(a, b);
     const ea = document.getElementById(a.block);
     const eb = document.getElementById(b.block);
     if (!ea || !eb) return ea ? -1 : eb ? 1 : 0;
@@ -510,9 +543,9 @@
     let index = 0;
 
     for (const note of notes) {
-      const block = document.getElementById(note.block);
-      const path = (block ? pathOf(block) : note.path ?? []).filter((p) => GROUP_CLASSES.includes(`ltx_${p.level}`));
-      if (!block || !path.length) { orphans.push(note); continue; }
+      const block = findBlock(note.block);
+      const path = (block ? pathOf(block) : note.path ?? []).filter((p) => p && typeof p.id === 'string' && GROUP_CLASSES.includes(`ltx_${p.level}`));
+      if ((!block && !parts?.other(note.block)) || !path.length) { orphans.push(note); continue; }
       const [chapter, sub, subsub] = path;
       if (!top.has(chapter.id)) top.set(chapter.id, { info: chapter, items: [], subs: new Map() });
       let bucket = top.get(chapter.id);
@@ -559,9 +592,10 @@
     meta.append(el('span', 'sk-idx', pad(n, 3)), el('span', 'sk-kind', d.kind));
     if (paraSec) meta.append(el('span', 'sk-para', paraSec.title.replace(/\.$/, '')));
     const go = el('a', 'sk-card-go');
-    go.href = `#${note.block}`;
+    const remote = !block && parts?.other(note.block);
+    go.href = remote || `#${block?.id ?? note.block}`;
     go.append(renderRich(el('span', 'sk-card-title'), d.title || `#${note.block}`));
-    go.addEventListener('click', (ev) => {
+    if (!remote) go.addEventListener('click', (ev) => {
       ev.preventDefault();
       if (block) jumpTo(block);
     });
@@ -571,6 +605,7 @@
     let v;
     if (hasVariation) v = renderRich(el('div', 'sk-variation'), note.variation, { dimSeparators: true });
     else if (block) v = original(block);
+    else if (remote) v = parts.preview(note.block, original);
     else v = el('div', 'sk-variation sk-muted', 'No variation.');
 
     const foot = el('div', 'sk-card-foot');
@@ -578,7 +613,11 @@
     if (block) {
       const edit = el('button', 'sk-textbtn', 'Edit');
       edit.type = 'button';
-      edit.addEventListener('click', () => openEditor(note.block));
+      edit.addEventListener('click', () => openEditor(block.id));
+      foot.append(edit);
+    } else if (remote) {
+      const edit = el('a', 'sk-textbtn', 'Edit');
+      edit.href = parts.other(note.block, true);
       foot.append(edit);
     } else {
       const del = el('button', 'sk-textbtn', 'Delete');
@@ -588,7 +627,10 @@
     }
 
     c.append(meta, go, v);
-    if (showOriginals && block && hasVariation) c.append(original(block));
+    if (showOriginals && hasVariation) {
+      if (block) c.append(original(block));
+      else if (remote) c.append(parts.preview(note.block, original));
+    }
     c.append(foot);
     return c;
   }
@@ -627,8 +669,8 @@
 
   function markNoted() {
     const ids = new Set(store.notes.map((n) => n.block));
-    article.querySelectorAll('.sk-noted').forEach((b) => { if (!ids.has(b.id)) b.classList.remove('sk-noted'); });
-    for (const id of ids) document.getElementById(id)?.classList.add('sk-noted');
+    article.querySelectorAll('.sk-noted').forEach((b) => { if (!ids.has(noteKey(b.id))) b.classList.remove('sk-noted'); });
+    for (const id of ids) findBlock(id)?.classList.add('sk-noted');
     updateCount();
   }
 
@@ -639,7 +681,7 @@
   function placeAdd(block) {
     current = block;
     clearTimeout(hideTimer);
-    const noted = Boolean(noteFor(block.id));
+    const noted = Boolean(noteFor(noteKey(block.id)));
     ui.add.textContent = noted ? 'Edit note' : '+ Note';
     ui.add.dataset.block = block.id;
     ui.add.classList.toggle('is-noted', noted);
@@ -649,7 +691,8 @@
     const w = ui.add.offsetWidth;
     const gutter = r.left;
     const x = gutter >= w + 20 ? r.left - w - 14 : r.right - w;
-    const y = gutter >= w + 20 ? r.top : r.top - ui.add.offsetHeight - 2;
+    let y = gutter >= w + 20 ? r.top : r.top - ui.add.offsetHeight - 2;
+    if (parts) y = Math.max(y, innerWidth <= 1080 ? 54 : 4);
     ui.add.style.left = `${Math.max(4, x + scrollX)}px`;
     ui.add.style.top = `${Math.max(4, y + scrollY)}px`;
   }
@@ -741,6 +784,9 @@
     setOpen(false);
     markNoted();
     setupAffordance();
+    for (const event of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+      addEventListener(event, unpin, { passive: true });
+    }
     if (!storageOk) flashStatus('Local storage is unavailable: notes will not persist.');
 
     addEventListener('storage', (ev) => {
@@ -750,11 +796,13 @@
       renderList();
     });
 
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target && target.matches(BLOCK_SEL)) setTimeout(() => jumpTo(target, { updateHash: false }), 60);
+    let target;
+    try { target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* malformed fragment */ }
+    if (target && (parts ? parts.blockOf(target) === target : target.matches(BLOCK_SEL))) setTimeout(() => jumpTo(target, { updateHash: false }), 60);
 
     // Debug / test entry point
     window.__skPaperNotes = { store: () => store, openEditor, jumpTo, setOpen, blockOf, describe };
+    parts?.ready(window.__skPaperNotes);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
