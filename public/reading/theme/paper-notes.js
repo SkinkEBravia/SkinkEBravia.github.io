@@ -11,6 +11,9 @@
       scrolls the reader to the block.
    4. The outline rail folds per entry and as a whole.
    Storage: localStorage of this browser, with JSON export / import.
+   Committed notes: <meta name="sk-notes-src"> may point at an exported JSON
+   file in the repo. Each committed note is merged once per version, so a
+   note deleted in the browser stays deleted until the file changes it.
    ========================================================================== */
 
 (() => {
@@ -19,6 +22,7 @@
   const PAPER = document.querySelector('meta[name="sk-paper-id"]')?.content ?? location.pathname;
   const NOTES_KEY = `sk-notes:v1:${PAPER}`;
   const TOC_KEY = `sk-toc:v1:${PAPER}`;
+  const SEED_KEY = `sk-notes-seen:v1:${PAPER}`;
   const BLOCK_SEL = '.ltx_theorem, .ltx_proof, figure.ltx_figure, figure.ltx_float, .ltx_para';
   const SECTION_SEL = 'section.ltx_section, section.ltx_appendix, section.ltx_subsection, section.ltx_subsubsection, section.ltx_paragraph, section.ltx_bibliography';
   const GROUP_CLASSES = ['ltx_section', 'ltx_appendix', 'ltx_subsection', 'ltx_subsubsection'];
@@ -774,6 +778,46 @@
     }
   }
 
+  /* ------------------------------------------------------ committed notes */
+  async function mergeCommitted() {
+    const src = document.querySelector('meta[name="sk-notes-src"]')?.content;
+    if (!src || location.protocol === 'file:') return;
+    let data;
+    try {
+      const res = await fetch(new URL(src, location.href), { cache: 'no-cache' });
+      if (!res.ok) return;
+      data = await res.json();
+    } catch { return; }
+    if (!data || !Array.isArray(data.notes) || (data.paper && data.paper !== PAPER)) return;
+    let seen;
+    try { seen = JSON.parse(localStorage.getItem(SEED_KEY) ?? '{}') ?? {}; } catch { seen = {}; }
+    let changed = false;
+    for (const n of data.notes) {
+      if (!n || typeof n.block !== 'string') continue;
+      const version = String(n.updated ?? '');
+      if (seen[n.block] === version) continue;
+      seen[n.block] = version;
+      const mine = noteFor(n.block);
+      if (mine && mine.updated >= version) continue;
+      const clean = {
+        block: n.block,
+        variation: String(n.variation ?? ''),
+        label: n.label && typeof n.label === 'object' ? { kind: String(n.label.kind ?? ''), title: String(n.label.title ?? '') } : undefined,
+        path: Array.isArray(n.path) ? n.path : [],
+        created: String(n.created ?? version),
+        updated: version,
+      };
+      if (mine) Object.assign(mine, clean);
+      else store.notes.push(clean);
+      changed = true;
+    }
+    try { localStorage.setItem(SEED_KEY, JSON.stringify(seen)); } catch { /* ignore */ }
+    if (!changed) return;
+    save();
+    markNoted();
+    renderList();
+  }
+
   /* ----------------------------------------------------------------- init */
   function init() {
     article = document.querySelector('article.ltx_document');
@@ -788,6 +832,7 @@
       addEventListener(event, unpin, { passive: true });
     }
     if (!storageOk) flashStatus('Local storage is unavailable: notes will not persist.');
+    mergeCommitted();
 
     addEventListener('storage', (ev) => {
       if (ev.key !== NOTES_KEY) return;

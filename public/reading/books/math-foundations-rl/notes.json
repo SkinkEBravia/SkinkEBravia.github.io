@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "paper": "book:math-foundations-rl",
+  "notes": [
+    {
+      "block": "ch-01/text-12-3",
+      "variation": "- $s,\\ \\mathcal S$ :: status, and the set of all statuses >> a cell, and all cells\n- $a,\\ \\mathcal A(s)$ :: decision, and the decisions available at $s$ >> move up/down/left/right/stay, and all possible directions\n- state transition :: $s \\xrightarrow{a} s'$\n- $\\pi(a\\mid s)$ :: how the agent decides, as probabilities\n- $r(s,a)$ :: immediate score for taking $a$ at $s$ >> $+1$ target, $-1$ forbidden cell or wall, $0$ otherwise\n- trajectory :: $s_0 + (a, r, s')^*$, i.e. $s_0 \\xrightarrow{a_0} r_1, s_1 \\xrightarrow{a_1} r_2, s_2 \\cdots$\n- return :: sum of rewards along a trajectory\n- $\\gamma \\in [0,1)$ :: weight on the future; $\\gamma\\to0$ short-sighted, $\\gamma\\to1$ far-sighted\n- discounted return :: $G=\\sum_t \\gamma^t r_{t+1}$, finite even for an infinite trajectory\n- episode :: a trajectory that ends at a terminal state\n- episodic $\\to$ continuing :: absorbing (you can only stay at the terminal state), or keep going under the policy (the terminal state is just a normal one)\n\nMDP\n- sets :: $\\mathcal S,\\ \\mathcal A(s),\\ \\mathcal R(s,a)$\n- $p(s'\\mid s,a)$ :: where you land; $\\sum_{s'} p(s'\\mid s,a)=1$ for each $(s,a)$\n- $p(r\\mid s,a)$ :: what you earn; $\\sum_{r} p(r\\mid s,a)=1$ for each $(s,a)$\n- Markov :: $p(s_{t+1}, r_{t+1}\\mid s_t,a_t,\\dots,s_0,a_0)=p(s_{t+1}, r_{t+1}\\mid s_t,a_t)$, memoryless\n- finite storage :: $|\\mathcal S|\\times|\\mathcal A|\\times|\\mathcal S|$ for $s'$, $|\\mathcal S|\\times|\\mathcal A|\\times|\\mathcal R|$ for $r$\n- $r$ depends on $(s,a)$, not only $s'$ :: a wall bump and \"stay\" both give $s'=s$, but $-1$ vs $0$\n- MDP $+$ fixed $\\pi$ :: Markov process",
+      "label": {
+        "kind": "Paragraph",
+        "title": "Chapter 1 basics"
+      },
+      "path": [
+        {
+          "id": "ch-01",
+          "level": "section",
+          "tag": "01",
+          "title": "Basic Concepts",
+          "order": 65
+        },
+        {
+          "id": "ch-01/sec-1-8",
+          "level": "subsection",
+          "tag": "1.8",
+          "title": "Summary"
+        }
+      ],
+      "created": "2026-12-18T13:50:00.000Z",
+      "updated": "2026-12-18T13:50:00.000Z"
+    }
+  ]
+}
