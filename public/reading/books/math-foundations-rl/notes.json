@@ -26,6 +26,31 @@
       ],
       "created": "2026-12-18T13:50:00.000Z",
       "updated": "2026-12-18T13:50:00.000Z"
+    },
+    {
+      "block": "ch-02/text-18-2",
+      "variation": "bootstrapping :: unknowns expressed by each other >> solve as an equation set, $v = r + \\gamma P v \\Rightarrow v=(I-\\gamma P)^{-1}r$",
+      "label": {
+        "kind": "Paragraph",
+        "title": "Bootstrapping"
+      },
+      "path": [
+        {
+          "id": "ch-02",
+          "level": "section",
+          "tag": "02",
+          "title": "State Values and Bellman Equation",
+          "order": 22
+        },
+        {
+          "id": "ch-02/sec-2-2",
+          "level": "subsection",
+          "tag": "2.2",
+          "title": "Motivating example 2: How to calculate returns?"
+        }
+      ],
+      "created": "2026-12-18T14:00:00.000Z",
+      "updated": "2026-12-18T14:00:00.000Z"
     }
   ]
 }
